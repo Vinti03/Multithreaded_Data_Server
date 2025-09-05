@@ -1,0 +1,29 @@
+commit 497306becf7f9da23cfc844d0d847efc698de9ed
+Author: = <=>
+Date:   Thu Apr 10 23:17:12 2025 +0300
+
+    Changes the name of the unit test file to be mytests.py
+
+commit a50d41d9ffc296556c9bd05216ded0e59bed1afc
+Author: = <=>
+Date:   Thu Apr 10 22:59:31 2025 +0300
+
+    Added git-log file
+
+commit 18ab9f13d2f1b4970376c037e55f0b4e107afea9
+Author: = <=>
+Date:   Thu Apr 10 22:58:12 2025 +0300
+
+    Added README
+
+commit 9b6e0680edd0177f12c60026644f826a1b6ddf09
+Author: = <=>
+Date:   Thu Apr 10 22:35:48 2025 +0300
+
+    First 100 points version with logging included
+
+commit 0b74f07ddc9734c08d9fe0a31f2aaa45068d5fda
+Author: = <=>
+Date:   Mon Apr 7 12:35:34 2025 +0300
+
+    Commit to initialize the repo

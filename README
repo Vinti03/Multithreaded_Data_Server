@@ -1,0 +1,143 @@
+-------------------------------------------------------------------------------
+Nume: Vintilescu Andrei-Florin  
+Grupa: 332CA  
+
+                           Le Stats Sportif
+-------------------------------------------------------------------------------
+## Scopul temei
+
+Utilizarea eficienta a elementelor de sincronizare studiate la laborator
+Implementarea unei aplicatii concurente utilizand un model clasic
+(client - server)
+Aprofundarea conceptelor Python: clase, threaduri, sincronizare, module Python
+pentru concurrency 
+
+-------------------------------------------------------------------------------
+## Enunt
+
+Dezvoltam un server Python care gestioneaza requesturi pe baza unui fisier CSV
+cu informatii despre nutritie, activitate fizica si obezitate (2011-2022).
+Serverul raspunde cu diverse statistici (media, top5, etc.) si foloseste un
+mecanism de tip thread-pool pentru procesare asincrona.
+
+-------------------------------------------------------------------------------
+## Setul de date
+
+Informatiile provin de la U.S. Department of Health & Human Services si sunt
+grupate pe state, avand un set de intrebari precum:
+    “Percent of adults who engage in no leisure-time physical activity”
+    “Percent of adults aged 18 years and older who have obesity”
+    “Percent of adults who engage in muscle-strengthening activities on 2 or
+        more days a week”
+Valorile utilizate in calcule sunt in coloana Data_Value.
+
+-------------------------------------------------------------------------------
+## Detalii de implementare
+
+Aplicatia este multi-threaded. La pornire, fisierul CSV este incarcat si retinut
+pentru a putea raspunde la cererile rulate async.
+Datele sunt procesate in background de un ThreadPool care executa joburile
+(calculele) si scrie rezultatele in fisiere din directorul results/.
+La fiecare request de procesare se intoarce un job_id, care poate fi urmarit
+prin /api/get_results/<job_id>.
+
+-------------------------------------------------------------------------------
+## Mecanica unui request
+
+La intrarea unui request, se aloca un job_id.
+Jobul (closure-ul cu logica de procesare) este push intr-o coada.
+ThreadPool-ul executa jobul, iar rezultatul e salvat in
+results/out-<job_id>.json. 
+
+
+-------------------------------------------------------------------------------
+## Requesturile implementate
+
+1. **/api/states_mean**  
+   Calculeaza media Data_Value pe fiecare stat, sortata crescator.
+
+2. **/api/state_mean**  
+   Media Data_Value pentru un anumit stat. 
+
+3. **/api/best5**  
+   Top 5 state (cele mai bune) pentru intrebarea primita.
+
+4. **/api/worst5**  
+   Ultimele 5 state (cele mai slabe) pentru intrebarea primita.
+
+5. **/api/global_mean**  
+   Media Data_Value la nivel national. 
+
+6. **/api/diff_from_mean**  
+   Diferenta dintre media globala si media fiecarui stat.
+
+7. **/api/state_diff_from_mean**  
+   Diferenta dintre media globala si media unui stat anume.
+
+8. **/api/mean_by_category**  
+   Valoarea medie pentru fiecare segment (Stratification1) per categorie
+   (StratificationCategory1), la nivelul fiecarui stat.
+
+9. **/api/state_mean_by_category**  
+   Valoarea medie pentru fiecare segment (Stratification1) intr-o categorie,
+   pentru un anumit stat.
+
+10. **/api/graceful_shutdown**  
+    Notifica ThreadPool-ul de incheiere (drain mode). Dupa finalizarea
+   joburilor, aplicatia se poate opri. 
+
+11. **/api/jobs**  
+    Returneaza un JSON cu starea tuturor joburilor depuse.   
+
+12. **/api/num_jobs**  
+    Returneaza numarul de joburi ramase la procesare.  
+
+13. **/api/get_results/<job_id>**  
+    Verifica starea jobului si returneaza rezultatul (finished sau running).  
+
+-------------------------------------------------------------------------------
+## Structura input-ului și output-ului
+
+Input: Mesaj JSON, ex. {"question": "Percent of adults aged 18..."}
+Output: Mesaj JSON, ex. {"status": "done", "data": ...}
+Daca jobul nu e finalizat, serverul intoarce {"status": "running"} sau, daca
+jobul e invalid, {"status": "error", "reason": "Invalid job_id"}.
+
+-------------------------------------------------------------------------------
+## Testare
+
+Se foloseste un sistem de teste unitar (unittests/TestWebserver.py) si un
+checker end-to-end (prin make run_tests).
+
+### Rularea Testelor
+
+1. **Shell 1**:  
+   ```
+   source venv/bin/activate
+   make run_server
+   ```
+2. **Shell 2**:  
+   ```
+   source venv/bin/activate
+   make run_tests
+   ```
+
+-------------------------------------------------------------------------------
+## Unittesting
+
+Clasa TestWebserver din unittests/TestWebserver.py testeaza functiile si
+rutele serverului.
+Sunt recomandate fisiere CSV mici pentru scenarii de test, plus validarea
+outputului cu date predefinite.
+
+-------------------------------------------------------------------------------
+## Logging
+
+Se foloseste un fisier de log webserver.log cu RotatingFileHandler si UTC
+(formatter.converter = time.gmtime).
+Toate intrarile/iesirile in rute se logheaza cu logger.info(). Erorile se
+noteaza cu logger.error().
+
+-------------------------------------------------------------------------------
+## Concluzii
+Misto tema overall :p
